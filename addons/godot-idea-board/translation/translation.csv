@@ -69,3 +69,15 @@ tooltip_main_rename_button,rename selected layout,選択したレイアウトの
 tooltip_main_remove_button,remove selected layout,選択したレイアウトの名前を削除する
 tooltip_main_main_path_line_edit,change layout directory path,レイアウトファイルのディレクトリを変更する
 to Label,to Label split break,行毎のLabelに変換
+search_button,Find on this board,このボード内を検索
+search_placeholder,"Level, #tag or note",レベル、#タグ、メモ
+search_prev,Previous match,前の検索結果
+search_next,Next match,次の検索結果
+search_results,All matches,すべての検索結果
+search_none,No matches,一致する項目がありません
+search_open,Open Scene,シーンを開く
+search_choose,Choose Scene…,シーンを選択…
+search_missing,Scene file missing,シーンファイルが見つかりません
+search_close,Close search,検索を閉じる
+search_hint,Enter / Shift+Enter to cycle · %s+Enter to open,Enter / Shift+Enter で移動 · %s+Enter でシーンを開く
+search_untitled,Untitled,無題

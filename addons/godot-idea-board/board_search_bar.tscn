@@ -1,0 +1,52 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/godot-idea-board/board_search_bar.gd" id="1_search"]
+
+[node name="BoardSearchBar" type="PanelContainer"]
+visible = false
+z_index = 10
+offset_left = 12.0
+offset_top = 80.0
+offset_right = 552.0
+script = ExtResource("1_search")
+
+[node name="Content" type="VBoxContainer" parent="."]
+
+[node name="Row" type="HFlowContainer" parent="Content"]
+layout_mode = 2
+
+[node name="Query" type="LineEdit" parent="Content/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+clear_button_enabled = true
+
+[node name="Actions" type="HBoxContainer" parent="Content/Row"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Matches" type="MenuButton" parent="Content/Row/Actions"]
+layout_mode = 2
+
+[node name="Previous" type="Button" parent="Content/Row/Actions"]
+layout_mode = 2
+flat = true
+
+[node name="Next" type="Button" parent="Content/Row/Actions"]
+layout_mode = 2
+flat = true
+
+[node name="Open" type="Button" parent="Content/Row/Actions"]
+layout_mode = 2
+
+[node name="Choose" type="MenuButton" parent="Content/Row/Actions"]
+layout_mode = 2
+flat = false
+
+[node name="Close" type="Button" parent="Content/Row/Actions"]
+layout_mode = 2
+flat = true
+
+[node name="Detail" type="Label" parent="Content"]
+layout_mode = 2
+text_overrun_behavior = 3
+clip_text = true

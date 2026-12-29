@@ -58,6 +58,7 @@ var add_label: = false
 #-----------------------------------------------------------
 var _main
 var _canvas_menu
+var search_bar
 
 var _is_right_dragging:bool = false
 
@@ -91,6 +92,18 @@ func init(main):
 	hbox.add_child(canvas_menu)
 	canvas_menu.init(self)
 	_canvas_menu = canvas_menu
+
+	search_bar = preload("res://addons/godot-idea-board/board_search_bar.tscn").instantiate()
+	add_child(search_bar)
+	# Put search before the native zoom tools, within reach even in split view.
+	var search_button := Button.new()
+	search_button.name = "SearchButton"
+	search_button.icon = get_icon("Search")
+	search_button.flat = true
+	search_button.tooltip_text = _S.tr("search_button") + ("  ⌘F" if OS.get_name() == "macOS" else "  Ctrl+F")
+	search_button.pressed.connect(search_bar.start)
+	hbox.add_child(search_button)
+	hbox.move_child(search_button, 0)
 
 	_canvas_menu.pressed_save_button.connect(_on_pressed_save_button)
 	_canvas_menu.pressed_group_button.connect(_on_pressed_group_button)
@@ -331,6 +344,26 @@ func _process(delta):
 	if _is_right_dragging:
 		_right_click_line.add_point(get_local_mouse_position())
 
+func _shortcut_input(event):
+	if not event is InputEventKey or not event.pressed or not is_visible_in_tree():
+		return
+	if event.keycode != KEY_F or not event.is_command_or_control_pressed() or event.shift_pressed or event.alt_pressed:
+		return
+	# In split view the focused canvas wins, then the side selected in the sidebar.
+	if not is_window and _main.split_button.button_pressed:
+		var focus = get_viewport().gui_get_focus_owner()
+		var target = _main.sekkei_graph_1 if _main._is_left else _main.sekkei_graph_2
+		while focus:
+			if focus is GraphEdit:
+				target = focus
+				break
+			focus = focus.get_parent()
+		if target != self:
+			return
+	get_viewport().set_input_as_handled()
+	search_bar.start()
+
+
 func _gui_input(event):
 	if !visible : return
 
@@ -379,6 +412,7 @@ func _gui_input(event):
 #15. public methods
 #-----------------------------------------------------------
 func reset(json_data:Dictionary):
+	search_bar.close()
 	clear()
 	_data_init_completed = false
 	if "default_text_color_theme" in json_data:
@@ -675,6 +709,8 @@ func _add_node(scn_node, pos) -> GraphNode:
 	offset = offset / zoom # ズームの分位置を変える
 	node.position_offset = snap(offset)
 	add_child(node)
+	if scn_node == file_node or scn_node == script_node:
+		node.load_completed.connect(search_bar.request_refresh)
 #	if node is group_node_script:
 #		move_child(node, 0)
 	set_dirty()
