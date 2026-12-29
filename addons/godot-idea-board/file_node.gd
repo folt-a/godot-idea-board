@@ -40,6 +40,7 @@ enum ITEM_TYPE{
 #-----------------------------------------------------------
 var path:String = ""
 var script_path:String = ""
+var scene_root_name := ""
 var uid:String = ""
 var id:int
 var script_icon_path:String = ""
@@ -158,21 +159,22 @@ func init(data:Dictionary):
 
 		var is_installed_dialogic:bool = FileAccess.file_exists("res://addons/dialogic/plugin.gd")
 
-		if file_path.ends_with(".tscn") and is_exists:
+		if file_path.get_extension() in ["tscn", "scn"] and is_exists:
 	#		シーン
-			_type = ITEM_TYPE.SCENE
 			tscn_label.text = _get_path_name()
 
 			ResourceLoader.load_threaded_request(file_path, "", false, 1)
 			set_process(true)
 			await self.load_completed
 			var packedscene:PackedScene = ResourceLoader.load_threaded_get(path)
-			if packedscene.can_instantiate():
-				var instance:Node = packedscene.instantiate()
-
+			var instance: Node = packedscene.instantiate() if packedscene and packedscene.can_instantiate() else null
+			if instance:
+				_type = ITEM_TYPE.SCENE
+				scene_root_name = instance.name
 				var scn_script:Script = instance.get_script()
 
 				var classname = instance.get_class()
+				instance.free()
 				tscn_icon_button.icon = _parent.get_icon(classname)
 				icon_name = classname
 				if scn_script:
@@ -270,7 +272,9 @@ func init(data:Dictionary):
 			var instance = ResourceLoader.load_threaded_get(path)
 			script_h_box_container.visible = false
 			tscn_label.text = _get_path_name()
-			if instance is Texture2D:
+			if not instance:
+				error = -1
+			elif instance is Texture2D:
 	#		画像
 				_type = ITEM_TYPE.TEXTURE
 				tscn_icon_button.icon = _parent.get_icon("ImageTexture")
@@ -352,7 +356,7 @@ func _ready():
 #-----------------------------------------------------------
 func _process(delta):
 	var status = ResourceLoader.load_threaded_get_status(path)
-	if status == 3: #ResourceLoader.ThreadLoadStatus.THREAD_LOAD_LOADED
+	if status in [ResourceLoader.THREAD_LOAD_LOADED, ResourceLoader.THREAD_LOAD_FAILED]:
 		load_completed.emit()
 		set_process(false)
 
@@ -550,15 +554,23 @@ func _get_script_name():
 	return name
 
 
+func can_open_scene() -> bool:
+	return _type == ITEM_TYPE.SCENE and path.begins_with("res://") and FileAccess.file_exists(path)
+
+func open_scene():
+	if not can_open_scene():
+		return
+	var interface = _parent.editor_interface
+	interface.open_scene_from_path(path)
+	var root = interface.get_edited_scene_root()
+	if root and root.scene_file_path == path:
+		interface.set_main_screen_editor("3D" if root is Node3D else "2D")
+
 func _resource_activated(class_resource_path):
 	var interface = _parent.editor_interface
 	match _type:
 		ITEM_TYPE.SCENE:
-			if true: #TODO 3D OR 2D
-				interface.set_main_screen_editor("2D")
-			else:
-				interface.set_main_screen_editor("3D")
-			interface.open_scene_from_path(class_resource_path)
+			open_scene()
 		ITEM_TYPE.DIR:
 			var file_dock:FileSystemDock = interface.get_file_system_dock()
 			_collapse_selected(file_dock)
@@ -607,6 +619,8 @@ func _resize(size):
 
 func get_gori_oshi_icon_path(path:String) -> String:
 	var file = FileAccess.open(path,FileAccess.READ)
+	if not file:
+		return ""
 	var line := file.get_line()
 	var icon_path:String = ""
 	while !file.eof_reached():

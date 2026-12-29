@@ -53,6 +53,14 @@ Copy this addons/godot-idea-board directory to your godot project's addons direc
 
 ---
 
+## Find a card and open its scene
+
+Open **Board**, select a layout, and press **Ctrl+F** (**⌘F** on macOS) or click the magnifier. Search uses the current canvas, including unsaved edits. Enter a level name, a filename, a label, a group title, a link name or words from a note. Add tags such as `#bridge` to labels or notes. Search terms are case-insensitive and all must match. A term starting with `#` matches a whole tag.
+
+- The first hit is highlighted as you type. Use **Enter** and **Shift+Enter** to cycle, click the result count to choose a hit, or press **Esc** to close.
+- **Open Scene** or **Ctrl+Enter** (**⌘Enter** on macOS) opens a scene card, or a scene directly connected to the hit. For several connections, choose a path. Missing scenes remain searchable but cannot be opened.
+- In split view, use the magnifier on the desired side. The shortcut uses the focused canvas, falling back to the side selected in the sidebar.
+
 ## Feature
 
 * [x] Add item by drag-drop from Godot's file system.
@@ -545,6 +553,12 @@ Markdownテキストは、RichTextLabelになっているのでひらがなな�
 または、エディタ設定にて、日本語フォントに変更してください。エディタ全部変わりますが……
 
 ---
+
+## カードの検索とシーンへの移動
+
+**Board** でレイアウトを選び、虫眼鏡か **Ctrl+F**（macOS は **⌘F**）で検索します。現在のキャンバス上のシーン名、ファイル名、ラベル、グループ、リンク、メモの本文が対象です。未保存の編集も反映します。空白で区切った語はすべて一致する必要があります。`#bridge` のように書いたタグは完全一致で検索できます。
+
+**Enter** と **Shift+Enter** で結果を移動し、件数をクリックすると一覧を開きます。**シーンを開く** か **Ctrl+Enter**（macOS は **⌘Enter**）で直接つながるシーンを開けます。候補が複数あればパスを選択します。**Esc** で検索を閉じます。
 
 ## メインの機能
 
